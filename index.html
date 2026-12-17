@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does a car see with lasers?</title>
+<meta name="description" content="Drive in the dark using only laser dots, then find out what fools them.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>How does a car see with lasers?</h1>
+  <p>Try driving to the green ring. You can only see what the car's laser sees.</p>
+</header>
+
+<main>
+<section id="dark">
+  <canvas id="c-dark" tabindex="0" aria-label="Driving game. Arrow keys or hold the pointer to drive."></canvas>
+  <div class="bar">
+    <span id="dark-msg" role="status">Hold the mouse where you want to go, or use the arrow keys.</span>
+    <button id="dark-lights">Turn the lights on</button>
+    <button id="dark-reset">Start over</button>
+  </div>
+  <p>The dots come from a <b>lidar</b>, which is a spinning laser on top of the car that measures how far away things are. It can't see color or tell what an object is. All it gets is a distance for each direction it points.</p>
+</section>
+
+<section id="ping">
+  <h2>How it measures one dot</h2>
+  <p>The laser sends out a quick pulse of light and times how long it takes to bounce back. Drag the wall somewhere and fire it.</p>
+  <canvas id="c-ping" aria-label="A laser and a wall you can drag"></canvas>
+  <div class="bar">
+    <button id="ping-fire" class="main">Fire</button>
+    <span id="ping-msg" role="status"></span>
+  </div>
+  <p>Light goes about 30 cm in a nanosecond, so this animation is slowed down around 50 million times. To get a dot within 3 cm, the timer can only be off by 0.2 nanoseconds. You divide by 2 because the light has to go there and back.</p>
+  <p class="math">distance = speed of light × time ÷ 2</p>
+</section>
+
+<section id="beams">
+  <h2>Why it can miss a person</h2>
+  <p>The beams spread apart as they get farther from the car, so a person far away can end up in a gap between two of them. Drag the person around and see how many dots land on them.</p>
+  <canvas id="c-beams" aria-label="A spinning lidar and a person you can drag"></canvas>
+  <div class="bar">
+    <label>Beams per spin <input id="beams-n" type="range" min="24" max="1080" step="12" value="72"><output id="beams-no"></output></label>
+  </div>
+  <p id="beams-msg" class="task" role="status"></p>
+  <p>You can't just keep adding beams, because the laser can only fire so many times per second. I set this one to 14,400. If you use more beams per spin, it has to spin slower, which causes the problem in the next section.</p>
+</section>
+
+<section id="skew">
+  <h2>What happens when the car is moving</h2>
+  <p>By the time the laser finishes a spin, the car has already moved. If you draw all the dots as if they were measured from the same spot, the walls end up in the wrong place.</p>
+  <canvas id="c-skew" aria-label="A lidar scan distorted by the car's motion"></canvas>
+  <div class="bar">
+    <label>Car speed <input id="skew-v" type="range" min="0" max="20" step="1" value="12"><output id="skew-vo"></output></label>
+    <label>Spins per second <input id="skew-hz" type="range" min="5" max="40" step="1" value="10"><output id="skew-hzo"></output></label>
+    <label><input id="skew-true" type="checkbox"> Show the real walls</label>
+    <label><input id="skew-fix" type="checkbox"> Correct for motion</label>
+  </div>
+  <p id="skew-msg" class="task" role="status"></p>
+  <p>To fix it, you work out how far the car had moved when each dot was measured, using the wheels or a motion sensor, and shift the dot by that much. It only works if your speed measurement is good.</p>
+</section>
+
+<section id="fool">
+  <h2>Things that confuse it</h2>
+  <p>This car drives at 5 meters per second and brakes when it sees at least three dots in its path. Pick an obstacle and guess what will happen.</p>
+  <div class="bar" id="fool-items"></div>
+  <canvas id="c-fool" aria-label="A car driving toward an obstacle"></canvas>
+  <div class="bar" id="fool-guess">
+    <span>Your guess:</span>
+    <button data-g="stop">It stops in time</button>
+    <button data-g="crash">It crashes</button>
+    <button data-g="phantom">It stops for nothing</button>
+  </div>
+  <p id="fool-msg" class="task" role="status"></p>
+</section>
+
+<section id="auto">
+  <h2>Getting the car to drive itself</h2>
+  <p>This car checks a bunch of directions, works out how far it could go in each one before getting too close to something, and steers toward the longest one. Click on the track to add obstacles, and click an obstacle to remove it.</p>
+  <canvas id="c-auto" aria-label="A self-driving car on a loop track. Click to add obstacles."></canvas>
+  <div class="bar">
+    <label>Keep this far from things <input id="auto-r" type="range" min="0.05" max="1.4" step="0.05" value="0.1"><output id="auto-ro"></output></label>
+    <label>Drop <select id="auto-mat"><option value="wall">cardboard box</option><option value="glass">glass box</option><option value="low">low curb</option></select></label>
+    <button id="auto-clear">Clear the track</button>
+  </div>
+  <p id="auto-msg" class="task" role="status"></p>
+  <p>If the distance is too small, the car hits corners. If it's too big, the car thinks it can't fit through gaps that are actually fine, and it gets stuck.</p>
+</section>
+
+<section id="mycar">
+  <h2>My real car</h2>
+  <p>Everything above is simulated. This is a recording from my RoboRacer car, a small self-driving race car, from December 3, 2026. The dots are what its lidar measured while it drove a lap by itself.</p>
+  <canvas id="c-lap" aria-label="Replay of a real lap. When it stops, click where you would aim."></canvas>
+  <div class="bar">
+    <button id="lap-play" class="main">Play</button>
+    <button id="lap-go" hidden>Keep going</button>
+    <label>Lap <input id="lap-t" type="range" min="0" max="18" step="0.05" value="0"><output id="lap-to"></output></label>
+  </div>
+  <p id="lap-msg" class="task" role="status"></p>
+  <h3>The hairpin that kept getting it stuck</h3>
+  <p>The car uses a gap follower, which means it finds the most open direction and steers toward it. Version 4 came into this corner too wide and ran out of room. Then it backed up for a fixed 0.9 seconds, which wasn't enough, and drove the same line again. It did that six times in a row. The car turns orange when it's reversing.</p>
+  <canvas id="c-hair" aria-label="Version 4 and version 5 of the code driving the same corner"></canvas>
+  <div class="bar">
+    <button id="hair-play" class="main">Run both</button>
+    <label>Speed <select id="hair-speed"><option value="1">normal</option><option value="3">3x</option></select></label>
+  </div>
+  <p>Version 5 slows down more before the corner, turns the wheels faster when the car is going slowly, and backs up until it has room. The same corner went from 24 seconds to 4, and the lidar was the same both times.</p>
+  <p class="note">The car didn't record its exact position. That was worked out afterward from wheel speed, the gyro and matching the dots to a map. The green aim line also comes from running my code on the recording again. I kept every fourth beam so the page loads faster.</p>
+</section>
+
+<section id="final">
+  <h2>Try driving again</h2>
+  <p>This building has a glass panel, a mirror and a low curb somewhere in it.</p>
+  <canvas id="c-final" tabindex="0" aria-label="Second driving game. Arrow keys or hold the pointer to drive."></canvas>
+  <div class="bar">
+    <span id="final-msg" role="status">Hold the mouse where you want to go, or use the arrow keys.</span>
+    <button id="final-lights">Turn the lights on</button>
+    <button id="final-reset">Start over</button>
+  </div>
+  <p>Most self-driving cars use other sensors along with lidar. A camera might notice the frame around a mirror, and radar works better in fog.</p>
+</section>
+</main>
+
+<footer>
+  <p>This is a simplified simulation. The laser only scans one flat slice, the mirrors are perfect, and I picked reasonable numbers for the range and noise.</p>
+</footer>
+<script src="js/lidar.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/drive.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/auto.js"></script>
+<script src="js/realdata.js"></script>
+<script src="js/mycar.js"></script>
+</body>
+</html>
