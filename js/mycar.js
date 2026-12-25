@@ -23,7 +23,12 @@ function unpack(run) {
   }
   return { frames, length: run.t.at(-1) };
 }
-const frameAt = (run, t) => run.frames[Math.max(0, run.frames.findIndex((f, i, all) => i === all.length - 1 || all[i + 1].t > t))];
+// The last scan taken at or before time t.
+function frameAt(run, t) {
+  let found = run.frames[0];
+  for (const f of run.frames) if (f.t <= t) found = f;
+  return found;
+}
 
 // Drawn to scale: the lidar (black dot) sits near the front bumper.
 function drawRealCar(s, f, color = '#fff') {
@@ -48,7 +53,10 @@ function drawRealCar(s, f, color = '#fff') {
   function paintUpTo(i) {
     if (i < painted) { ink.clearRect(0, 0, paper.width, paper.height); painted = -1; }
     ink.fillStyle = 'rgba(205,220,212,.2)';
-    while (painted < i) for (const p of lap.frames[++painted].dots()) ink.fillRect((p.x + VIEW.x) * K, (p.y + VIEW.y) * K, 2, 2);
+    while (painted < i) {
+      painted++;
+      for (const p of lap.frames[painted].dots()) ink.fillRect((p.x + VIEW.x) * K, (p.y + VIEW.y) * K, 2, 2);
+    }
   }
 
   function setPlaying(on) { playing = on; play.textContent = on ? 'Pause' : 'Play'; }
@@ -68,9 +76,11 @@ function drawRealCar(s, f, color = '#fff') {
       if (stop < 4 && t >= STOPS[stop]) { t = STOPS[stop]; ask(); }
       if (t >= lap.length) {
         t = lap.length; setPlaying(false);
-        msg.textContent = errors.length === 4
-          ? `End of the lap. On average you aimed ${(errors.reduce((a, b) => a + b) / 4).toFixed(0)}° away from my code.`
-          : 'End of the lap.';
+        msg.textContent = 'End of the lap.';
+        if (errors.length === 4) {
+          const average = (errors[0] + errors[1] + errors[2] + errors[3]) / 4;
+          msg.textContent += ` On average you aimed ${average.toFixed(0)}° away from my code.`;
+        }
       }
       slider.value = t;
     }

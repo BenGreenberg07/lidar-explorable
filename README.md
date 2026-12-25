@@ -15,7 +15,10 @@ Plain HTML, CSS and JavaScript, drawn on canvas. No libraries, images or audio. 
 | `js/lidar.js` | Fires a beam, finds the first wall it hits, and handles glass, mirrors, black paint and fog. Also moves the car. |
 | `js/stage.js` | Sets up each canvas in meters and draws walls, dots and cars. |
 | `js/drive.js` | The two drives in the dark. |
-| `js/lessons.js` | Timing a pulse, gaps between beams, motion during a spin, and the obstacle guesses. |
+| `js/ping.js` | Timing one pulse. |
+| `js/beams.js` | Gaps between beams. |
+| `js/skew.js` | What happens when the car moves during a spin. |
+| `js/fool.js` | The six obstacles and the guesses. |
 | `js/mycar.js` | Plays back real scans from my RoboRacer car: one lap, and the same hairpin with two versions of my code. |
 | `js/realdata.js` | The recorded numbers. Made by `tools/export_lap.py`, which keeps every fourth beam. |
 | `js/auto.js` | The self-driving car, which picks the direction with the longest clear path. |

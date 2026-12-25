@@ -14,19 +14,26 @@ const NOISE = 0.015;      // real distances jitter by a centimeter or two
 
 const seg = (x1, y1, x2, y2, m = 'wall') => ({ x1, y1, x2, y2, m });
 
+// Join a list of corners into a closed shape.
+function closedShape(corners, m) {
+  return corners.map(([x, y], i) => {
+    const [nextX, nextY] = corners[(i + 1) % corners.length];
+    return seg(x, y, nextX, nextY, m);
+  });
+}
+
 function box(x, y, w, h, m = 'wall') {
-  return [seg(x, y, x + w, y, m), seg(x + w, y, x + w, y + h, m),
-          seg(x + w, y + h, x, y + h, m), seg(x, y + h, x, y, m)];
+  return closedShape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], m);
 }
 
 // A circle, as a ring of short segments.
 function ring(x, y, r, m = 'wall', n = 12) {
-  const out = [];
+  const corners = [];
   for (let i = 0; i < n; i++) {
-    const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI;
-    out.push(seg(x + r * Math.cos(a), y + r * Math.sin(a), x + r * Math.cos(b), y + r * Math.sin(b), m));
+    const a = i / n * 2 * Math.PI;
+    corners.push([x + r * Math.cos(a), y + r * Math.sin(a)]);
   }
-  return out;
+  return closedShape(corners, m);
 }
 
 // How far along a ray is this segment? Infinity if the ray misses it.

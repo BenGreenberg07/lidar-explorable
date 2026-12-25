@@ -1,5 +1,7 @@
 // THE DARK DRIVES. The same game twice, with different buildings.
 
+const FORWARD = 2.6, BACKWARD = -1.3;   // meters per second
+
 const ROOM_ONE = [
   ...box(0, 0, 24, 14),
   seg(6, 0, 6, 9), seg(11, 4.5, 11, 14), seg(16, 0, 16, 9.5),
@@ -31,22 +33,28 @@ function darkDrive(name, world, start, goal, winText) {
     lightsButton.textContent = on ? 'Turn the lights off' : 'Turn the lights on';
   }
 
-  const s = stage('c-' + name, 14, 7.5, (dt, s) => {
-    const { g } = s;
-    // 1. What does the driver want? Forward speed and steering.
+  // Returns the speed the driver wants and which way to steer.
+  function readControls(s) {
     let want = 0, steer = 0;
-    if (s.pointer.down) {
-      const dx = s.pointer.x - s.W / 2, dy = s.pointer.y - s.H / 2;
+    // The car is always in the middle of the screen, so measure from there.
+    const dx = s.pointer.x - s.W / 2, dy = s.pointer.y - s.H / 2;
+    if (s.pointer.down && Math.hypot(dx, dy) > 0.35) {
       const off = wrap(Math.atan2(dy, dx) - car.h);
-      if (Math.hypot(dx, dy) > 0.35) {
-        if (Math.abs(off) < 2.2) { want = 2.6; steer = off; }
-        else { want = -1.3; steer = -wrap(off + Math.PI); }   // it's behind us, so back up
-      }
+      const behind = Math.abs(off) >= 2.2;
+      want = behind ? BACKWARD : FORWARD;
+      steer = behind ? -wrap(off + Math.PI) : off;
     }
-    if (keys.ArrowUp) want = 2.6;
-    if (keys.ArrowDown) want = -1.3;
+    if (keys.ArrowUp) want = FORWARD;
+    if (keys.ArrowDown) want = BACKWARD;
     if (keys.ArrowLeft) steer = -0.4;
     if (keys.ArrowRight) steer = 0.4;
+    return { want, steer };
+  }
+
+  const s = stage('c-' + name, 14, 7.5, (dt, s) => {
+    const { g } = s;
+    // 1. What does the driver want?
+    const { want, steer } = readControls(s);
 
     // 2. Move, unless that would put us inside a wall.
     if (!won) {

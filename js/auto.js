@@ -55,8 +55,13 @@
     drawCar(s, car, crashed > 0 ? '#ff5a4d' : '#fff');
 
     const n = boxes.length;
-    const status = crashed > 0 ? 'Crash. ' : car.v < .05 && plan.clear < .45 ? 'Stuck: no direction looks safe. ' : `Laps: ${laps}. `;
-    const line = status + (best ? 'It finished a lap around three obstacles. Now try glass.' : n < 3 ? `Goal: finish a lap with three obstacles on the track. You have ${n}.` : 'Find a distance that gets it all the way around.');
+    let status = `Laps: ${laps}. `;
+    if (car.v < .05 && plan.clear < .45) status = 'Stuck: no direction looks safe. ';
+    if (crashed > 0) status = 'Crash. ';
+    let goal = 'Find a distance that gets it all the way around.';
+    if (n < 3) goal = `Goal: finish a lap with three obstacles on the track. You have ${n}.`;
+    if (best) goal = 'It finished a lap around three obstacles. Now try glass.';
+    const line = status + goal;
     if (msg.textContent !== line) msg.textContent = line;
   });
 
